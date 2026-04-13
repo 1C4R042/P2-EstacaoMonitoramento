@@ -41,6 +41,10 @@ Todos os periféricos se comunicam exclusivamente com o microcontrolador (**STM3
 Sensores → STM32 → Processamento → STM32 → Atuadores/Display
 ```
 
+## 📊 Diagrama de Blocos
+
+![Diagrama de Blocos](docs/diagrama_blocos.png)
+
 ---
 
 # **🔌 4\. Hardware Utilizado**
