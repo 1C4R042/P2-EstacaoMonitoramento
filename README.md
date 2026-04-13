@@ -1,93 +1,230 @@
-# P2
+# **🌱 Projeto 2 — Estação de Monitoramento Ambiental para Plantas Medicinais**
 
+## **1\. Descrição do Projeto**
 
+Este projeto implementa uma **estação embarcada de monitoramento ambiental** voltada ao cultivo de plantas medicinais, utilizando a plataforma **STM32F411 (BlackPill) acoplada à BitDogLab v7**.
 
-## Getting started
+O sistema realiza medições de:
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+* 🌡️ Temperatura  
+* 💧 Umidade  
+* ☀️ Luminosidade
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+Os dados são processados pelo microcontrolador e exibidos em um **display OLED**. Quando limites críticos são ultrapassados, o sistema gera **alertas visuais (LED RGB)** e **sonoros (buzzer)**.
 
-## Add your files
+---
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+# **⚙️ 2\. Funcionalidades**
+
+* Leitura periódica de temperatura e umidade via sensor digital I2C (AHT20)  
+* Leitura de luminosidade via LDR (ADC 12 bits)  
+* Interface gráfica no OLED com duas telas (monitoramento e limites)  
+* Sistema de alarmes com prioridade de resposta  
+* Controle de LED RGB por PWM  
+* Geração de alerta sonoro via buzzer (PWM)  
+* Silenciamento do buzzer via botão
+
+---
+
+# **🧩 3\. Arquitetura do Sistema**
+
+## **🧠 Princípio Arquitetural**
+
+Todos os periféricos se comunicam exclusivamente com o microcontrolador (**STM32F411**), que atua como elemento central.
+
+✔️ Não há comunicação direta entre periféricos  
+✔️ Toda lógica passa pela CPU
+
+### **Fluxo de comunicação**
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.unicamp.br/teaching/ea801/projects/2026s1/g7/p2.git
-git branch -M main
-git push -uf origin main
+Sensores → STM32 → Processamento → STM32 → Atuadores/Display
 ```
 
-## Integrate with your tools
+---
 
-- [ ] [Set up project integrations](https://gitlab.unicamp.br/teaching/ea801/projects/2026s1/g7/p2/-/settings/integrations)
+# **🔌 4\. Hardware Utilizado**
 
-## Collaborate with your team
+## **On-board (BitDogLab v7)**
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+* Display OLED SSD1306 (I2C)  
+* LED RGB (PWM via TIM2/TIM3)  
+* Buzzer (PWM via TIM2)  
+* Botões (EXTI)
 
-## Test and Deploy
+## **Off-board**
 
-Use the built-in continuous integration in GitLab.
+* Sensor de temperatura/umidade AHT20 (I2C)  
+* Sensor LDR \+ resistor (divisor de tensão)
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+---
 
-***
+# **🔄 5\. Especificação de Amostragem**
 
-# Editing this README
+## **📈 Taxas reais (baseadas no firmware)**
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+A aquisição de dados é **temporizada por interrupção do Timer 9 (TIM9)**:
 
-## Suggestions for a good README
+* Frequência de amostragem global: **2 Hz (a cada 500 ms)**
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+A cada interrupção:
 
-## Name
-Choose a self-explaining name for your project.
+* Leitura do ADC (luminosidade)  
+* Leitura do sensor AHT20 (I2C)  
+* Atualização do sistema
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+✔️ Implementação determinística baseada em timer  
+✔️ Evita polling contínuo descontrolado
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+---
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+# **📐 6\. Processamento de Sinais**
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+## **🌡️ Temperatura e Umidade**
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+* Sensor: **AHT20**  
+* Interface: **I2C3 (100 kHz)**  
+* Leitura direta via driver (`AHT20_Measure`)
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+## **☀️ Luminosidade (LDR)**
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+### **Aquisição**
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+* ADC1 configurado em:  
+  * Resolução: **12 bits (0–4095)**  
+  * Modo: **scan de 3 canais**  
+  * Leitura via polling
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+### **Conversão para percentual**
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+```
+Lum (%) = (ADC / 4095) × 100
+```
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+✔️ Implementação simples e determinística  
+⚠️ Não há linearização nem calibração do LDR
 
-## License
-For open source projects, say how it is licensed.
+---
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+# **🚨 7\. Sistema de Alarmes**
+
+## **Critérios de disparo**
+
+O sistema verifica, a cada ciclo de 500 ms:
+
+* Temperatura fora de \[Tmin, Tmax\]  
+* Umidade fora de \[Hmin, Hmax\]  
+* Luminosidade fora de \[Lmin, Lmax\]
+
+## **Ações de alarme**
+
+Quando ativo:
+
+* LED vermelho acionado (PWM)  
+* Buzzer ativado (PWM)  
+* LED verde desligado
+
+Quando normal:
+
+* LED verde ligado  
+* LED vermelho desligado  
+* Buzzer desligado
+
+## **Controle adicional**
+
+* Botão A: silencia imediatamente o buzzer
+
+---
+
+# **🧠 8\. Arquitetura de Software**
+
+## **Modelo híbrido**
+
+* **Super Loop** controlado por flags  
+* **Interrupções (ISR)** para temporização e eventos externos
+
+## **Elementos principais**
+
+* `flag_leitura`: setada pelo TIM9 a cada 500 ms  
+* `flag_alarme`: indica estado do sistema
+
+## **Fluxo de execução**
+
+```
+INTERRUPÇÃO (TIM9):
+  flag_leitura = 1
+
+LOOP PRINCIPAL:
+  if flag_leitura:
+    Ler ADC
+    Ler AHT20
+    Processar dados
+    Verificar limites
+    Atualizar atuadores
+    Atualizar display
+```
+
+✔️ Separação clara entre tempo (ISR) e processamento (loop)
+
+---
+
+# **📚 9\. Bibliotecas e Dependências**
+
+## **Firmware**
+
+* STM32Cube HAL (STM32CubeIDE v2.0.0)
+
+## **Drivers utilizados**
+
+* `ssd1306` — driver de display OLED  
+* `aht20` — driver do sensor I2C
+
+## **Ferramentas**
+
+* STM32CubeIDE v2.0.0  
+* STM32CubeMX  
+* KiCad v7+  
+* Doxygen
+
+---
+
+# **📖 10\. Referências e Propriedade Intelectual**
+
+* STMicroelectronics — HAL Drivers (UM1725)  
+* Datasheet STM32F411  
+* Documentação AHT20  
+* Implementações open-source do SSD1306  
+* Documentação BitDogLab v7
+
+---
+
+# **🧪 11\. Testes de Validação**
+
+* Teste de interrupção do TIM9  
+* Teste de leitura ADC (LDR)  
+* Teste de comunicação I2C (AHT20)  
+* Teste de PWM (LED e buzzer)  
+* Teste de lógica de alarmes  
+* Teste de integração completa
+
+---
+
+# **⚠️ 12\. Limitações**
+
+* LDR apresenta resposta não linear  
+* Ausência de calibração absoluta dos sensores  
+* Dependência de condições ambientais
+
+---
+
+# **👨‍💻 13\. Autores**
+
+Ícaro Freitas  
+Ana Beatriz Yoshida
+
+Disciplina: EA801 — Sistemas Embarcados  
+FEEC — UNICAMP  
+2026/1
+
+---
+
