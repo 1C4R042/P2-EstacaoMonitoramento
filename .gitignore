@@ -1,0 +1,148 @@
+# Projetos STM32CubeIDE não utilizam CMake para a geração de Makefiles.
+# Os arquivos de automação de compilação (Makefiles) são gerados automaticamente
+# pelo STM32CubeMX durante o processo de geração de código. Portanto, modificações
+# manuais nos Makefiles dentro das pastas de Build serão perdidas na próxima
+# sincronização do CubeMX.
+
+# settings (preferencias do ambiente de desenvolvimento, contém caminhos absolutos
+# dos arquivos necessários para compilação e ligação)
+.settings/
+
+# metadata (preferências locais do usuário ligadas à instalação de software)
+.metadata/
+
+# launch configs (STM32CubeIDE/Eclipse run/debug configs; usually machine-specific)
+*.launch
+
+# Debug (pastas de build onde o compilador coloca tudo que gera)
+Debug/
+debug/
+Release/
+release/
+
+# Prerequisites (arquivos de dependência de cada arquivo C)
+*.d
+
+# Object files (Códigos-objeto)
+*.o
+*.ko
+*.obj
+
+# Linker output (saídas de ligador, específicos de Microsoft/Windows)
+*.ilk
+*.exp
+
+# Executables with debug symbols (e relatório detalhado do uso de memória)
+*.elf
+*.map
+
+# Libraries (bibliotecas estáticas)
+*.lib
+*.a
+*.la
+*.lo
+
+# Shared objects (bibliotecas dinâmicas)
+*.dll
+*.so
+*.so.*
+*.dylib
+
+# --- Flash Memory Images (Production) ---
+# Raw data to be flashed into the MCU (no debug symbols)
+*.hex
+*.bin
+
+# --- Host-side Executables (PC/Tools) ---
+# Files generated for the development machine, not the target MCU
+*.exe
+*.out
+*.app
+*.i*86
+*.x86_64
+
+# Debug files
+*.dSYM/
+*.su
+*.idb
+*.pdb
+
+# Documentation files
+**/docs/html/
+**/docs/rtf/
+**/docs/latex/
+**/docs/**/*.log
+
+# Backups e temporários
+*.bak
+*.tmp
+*.swp
+*~
+
+# Sistema operacional
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# === KiCad (PCB design) ===
+# For PCBs designed using KiCad: https://www.kicad.org/
+# Format documentation: https://kicad.org/help/file-formats/
+
+# Temporary files
+kicad/*.000
+kicad/*.bak
+kicad/*.bck
+kicad/*.kicad_pcb-bak
+kicad/*.kicad_sch-bak
+kicad/*-backups
+kicad/*-cache*
+kicad/*-bak
+kicad/*-bak*
+kicad/*~
+kicad/~*
+kicad/_autosave-*
+kicad/\#auto_saved_files\#
+kicad/*.tmp
+kicad/*-save.pro
+kicad/*-save.kicad_pcb
+kicad/fp-info-cache
+kicad/~*.lck
+
+# Netlist files
+kicad/*.net
+
+# Autorouter files
+kicad/*.dsn
+kicad/*.ses
+
+# Exported BOM files
+kicad/*.xml
+kicad/*.csv
+
+# Fabrication files
+kicad/*.drl
+kicad/*.dxf
+kicad/*.gcode
+kicad/*-BOM.csv
+kicad/*-gerbers.zip
+
+# Gerbers
+kicad/*.gbr
+kicad/*.gtp
+kicad/*.gts
+kicad/*.gto
+kicad/*.gtl
+kicad/*.gbl
+kicad/*.gbo
+kicad/*.gbp
+kicad/*.gbs
+
+# Archived Backups (KiCad 6.0)
+kicad/**/*-backups/*.zip
+kicad/*.kicad_wks-bak
+
+# Local project settings
+kicad/*.kicad_prl
+
+# VSCode local history
+kicad/.history/
